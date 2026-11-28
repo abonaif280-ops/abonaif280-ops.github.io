@@ -150,3 +150,8 @@ h2 { margin: 0 0 14px; font-size: 18px; color: var(--accent); }
   border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 20px;
   z-index: 1;
 }
+
+.update-bar{position:fixed;top:0;left:0;right:0;z-index:5000;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+  background:#145c32;color:#fff;font-weight:700;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;box-shadow:0 2px 8px #0004}
+.update-bar[hidden]{display:none}
+.update-bar .btn{width:auto;margin:0;padding:6px 14px;background:#fff;color:#145c32}

@@ -198,7 +198,10 @@
     try {
       var n = (await SRBDB.keys("files")).length;
       var est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
-      $("storage-info").textContent = "المرفقات المحفوظة: " + n + (est ? " — المساحة المستخدمة: " + Math.round(est.usage / 1048576) + " ميجا" : "");
+      var ver = ((await caches.keys()).filter(function (k) { return k.indexOf("srb-static-") === 0; })[0] || "").replace("srb-static-", "");
+      if (ver) ver = ver.slice(0, 4) + "/" + ver.slice(4, 6) + "/" + ver.slice(6, 8) + " " + ver.slice(8, 10) + ":" + ver.slice(10, 12);
+      $("storage-info").textContent = "المرفقات المحفوظة: " + n + (est ? " — المساحة المستخدمة: " + Math.round(est.usage / 1048576) + " ميجا" : "") +
+        (ver ? " — إصدار التطبيق: " + ver : "");
     } catch (e) {}
   };
   $("menu").addEventListener("click", function (e) {
@@ -283,8 +286,21 @@
       wmv: "video/x-ms-wmv", avi: "video/x-msvideo", mpg: "video/mpeg", mpeg: "video/mpeg" }[x] || "application/octet-stream";
   }
 
-  // تحديث التطبيق تلقائيًا عند رفع نسخة جديدة (يُطبَّق في الفتح التالي)
-  navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); });
+  // تحديث التطبيق: يُفحص عند الفتح وعند كل عودة للتطبيق (iPhone يستأنف التطبيق غالبًا بدل فتحه من جديد)،
+  // وعند وصول نسخة جديدة يظهر شريط «يوجد تحديث» لإعادة التشغيل عليها.
+  var hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  function checkUpdate() {
+    navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); });
+  }
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) { hadController = true; return; }  // أول تثبيت وليس تحديثًا
+      $("update-bar").hidden = false;
+    });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkUpdate(); });
+  $("update-now").onclick = function () { location.reload(); };
+  checkUpdate();
 
   start().catch(function (e) { fail(String(e && e.message || e)); });
 })();
