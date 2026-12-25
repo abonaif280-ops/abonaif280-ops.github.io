@@ -1,6 +1,6 @@
 // عامل الخدمة: يجعل التطبيق يعمل بلا إنترنت، ويوجّه طلبات صفحات البرنامج
 // إلى Flask الذي يعمل داخل الجهاز (عبر الواجهة) بدل أي خادم خارجي.
-const VERSION = "20261213224045";
+const VERSION = "20261225154100";
 const CACHE = "srb-static-" + VERSION;
 importScripts("/idb.js");
 
@@ -31,6 +31,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;  // لا يُتوقع أي طلب خارجي أصلًا
   const p = url.pathname;
+  if (p === "/camera-measure" || p.startsWith("/camera-measure/")) return;
 
   if (OWN.test(p) && location.hostname === "localhost") {
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true })));  // تجربة محلية: أحدث نسخة دائمًا
